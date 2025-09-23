@@ -1,0 +1,99 @@
+# 9/23/25
+# 961: multivariate
+# Luke Watson
+
+# Assignment 3
+
+# load libraries ----------------------------------------------------------
+
+library(tidyverse)
+library(poLCA) # lca
+library(mclust) # lpa
+library(factoextra) # plotting clustering
+
+# load data ---------------------------------------------------------------
+
+personality_lca_data <- read_csv("data/personality.LCA.csv")
+
+personality_lpa_data <- read_csv("data/personality.LPA.csv")
+
+# turn relevant lca variables into factors
+str(personality_lca_data)
+
+personality_lca_data <- personality_lca_data |> 
+  mutate(
+    across(names(personality_lca_data[,2:8]), as.factor) # a.cat through education
+  )
+
+# 1.  ---------------------------------------------------------------------
+
+# run a series of lcas with a.cat through o.cat as criterion vars and gender + 
+# education as covariates
+# run series with 2:5 classes and compare fits with BIC, AIC, and chi-squared
+f_cov <- cbind(A.cat, C.cat, E.cat, N.cat, O.cat) ~ gender + education
+
+# run lcas
+lca_2 <- poLCA(f_cov, personality_lca_data, nclass = 2, na.rm = FALSE)
+lca_3 <- poLCA(f_cov, personality_lca_data, nclass = 3, na.rm = FALSE)
+lca_4 <- poLCA(f_cov, personality_lca_data, nclass = 4, na.rm = FALSE)
+lca_5 <- poLCA(f_cov, personality_lca_data, nclass = 5, na.rm = FALSE)
+
+lca_2
+
+all_lca <- list(lca_2, lca_3, lca_4, lca_5)
+
+# compare aic, bic and chisquare
+lca_num_classes <- c(2:5)
+bics = aics = chisqs = num_params <- numeric(4)
+
+for(i in 1:4) {
+  bics[i] = all_lca[[i]]$bic
+  aics[i] = all_lca[[i]]$aic
+  chisqs[i] = all_lca[[i]]$Chisq
+  num_params[i] = all_lca[[i]]$npar
+}
+
+lca_fit_comp <- tibble(
+  num_classes = lca_num_classes, 
+  bic = bics, 
+  aic = aics, 
+  chisq = chisqs, 
+  num_param = num_params
+) |> 
+  mutate(
+    across(names(lca_fit_comp[,2:4]), \(x) round(x, 2))
+  )
+
+write.table(lca_fit_comp, "tables/3_lca_fit_comp.txt")
+
+
+# 3.  ---------------------------------------------------------------------
+
+# find the means of the five clusters and compare
+to_plot <- tibble(
+  var = rep('A', 5),
+  pr1 = lca_5$probs$A.cat[,1], 
+  pr2 = lca_5$probs$A.cat[,2],
+  pr3 = lca_5$probs$A.cat[,3],
+  pr4 = lca_5$probs$A.cat[,4]
+)
+
+to_plot <- to_plot |> 
+  add_row(
+    var = c(rep('C', 5), rep('E', 5), rep('N', 5), rep('O', 5)),
+    pr1 = c(lca_5$probs$C.cat[,1], lca_5$probs$E.cat[,1], lca_5$probs$N.cat[,1], lca_5$probs$O.cat[,1]),
+    pr2 = c(lca_5$probs$C.cat[,2], lca_5$probs$E.cat[,2], lca_5$probs$N.cat[,2], lca_5$probs$O.cat[,2]),
+    pr3 = c(lca_5$probs$C.cat[,3], lca_5$probs$E.cat[,3], lca_5$probs$N.cat[,3], lca_5$probs$O.cat[,3]),
+    pr4 = c(lca_5$probs$C.cat[,4], lca_5$probs$E.cat[,4], lca_5$probs$N.cat[,4], lca_5$probs$O.cat[,4])
+  )
+
+to_plot <- to_plot |> 
+  add_column(
+    class = rep(c(1,2,3,4,5), 5)
+  )
+
+to_plot |> 
+  ggplot(aes(x = as.factor(var), y = pr1, fill = as.factor(var))) + 
+  geom_col() +
+  theme_bw() +
+  facet_wrap(~class)
