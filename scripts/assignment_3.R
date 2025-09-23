@@ -71,29 +71,41 @@ write.table(lca_fit_comp, "tables/3_lca_fit_comp.txt")
 
 # find the means of the five clusters and compare
 to_plot <- tibble(
-  var = rep('A', 5),
-  pr1 = lca_5$probs$A.cat[,1], 
-  pr2 = lca_5$probs$A.cat[,2],
-  pr3 = lca_5$probs$A.cat[,3],
-  pr4 = lca_5$probs$A.cat[,4]
+  var = rep('A', 3),
+  pr1 = lca_3$probs$A.cat[,1], 
+  pr2 = lca_3$probs$A.cat[,2],
+  pr3 = lca_3$probs$A.cat[,3],
+  pr4 = lca_3$probs$A.cat[,4]
 )
 
 to_plot <- to_plot |> 
   add_row(
-    var = c(rep('C', 5), rep('E', 5), rep('N', 5), rep('O', 5)),
-    pr1 = c(lca_5$probs$C.cat[,1], lca_5$probs$E.cat[,1], lca_5$probs$N.cat[,1], lca_5$probs$O.cat[,1]),
-    pr2 = c(lca_5$probs$C.cat[,2], lca_5$probs$E.cat[,2], lca_5$probs$N.cat[,2], lca_5$probs$O.cat[,2]),
-    pr3 = c(lca_5$probs$C.cat[,3], lca_5$probs$E.cat[,3], lca_5$probs$N.cat[,3], lca_5$probs$O.cat[,3]),
-    pr4 = c(lca_5$probs$C.cat[,4], lca_5$probs$E.cat[,4], lca_5$probs$N.cat[,4], lca_5$probs$O.cat[,4])
+    var = c(rep('C', 3), rep('E', 3), rep('N', 3), rep('O', 3)),
+    pr1 = c(lca_3$probs$C.cat[,1], lca_3$probs$E.cat[,1], lca_3$probs$N.cat[,1], lca_3$probs$O.cat[,1]),
+    pr2 = c(lca_3$probs$C.cat[,2], lca_3$probs$E.cat[,2], lca_3$probs$N.cat[,2], lca_3$probs$O.cat[,2]),
+    pr3 = c(lca_3$probs$C.cat[,3], lca_3$probs$E.cat[,3], lca_3$probs$N.cat[,3], lca_3$probs$O.cat[,3]),
+    pr4 = c(lca_3$probs$C.cat[,4], lca_3$probs$E.cat[,4], lca_3$probs$N.cat[,4], lca_3$probs$O.cat[,4])
   )
 
 to_plot <- to_plot |> 
   add_column(
-    class = rep(c(1,2,3,4,5), 5)
+    class = rep(c(1,2,3), 5)
   )
 
+to_plot <- to_plot |> 
+  pivot_longer(starts_with('pr'), names_to = 'pr_cat', values_to = 'pr_val')
+
+clrs <- NatParksPalettes::natparks.pals("BryceCanyon")
+
+# create polar plot to view prob/mean profile of each class 1:5
 to_plot |> 
-  ggplot(aes(x = as.factor(var), y = pr1, fill = as.factor(var))) + 
-  geom_col() +
+  ggplot(aes(x = as.factor(var), y = pr_val, fill = as.factor(var))) + 
+  geom_col(width = 1, color = "grey40", show.legend = F) +
+  coord_polar() +
   theme_bw() +
-  facet_wrap(~class)
+  labs(
+    x = 'Personality dimensions (OCEAN)', 
+    y = 'Conditional probability'
+  ) +
+  scale_fill_manual(values = c(clrs[1],clrs[2],clrs[3],clrs[4],clrs[5])) +
+  facet_grid(pr_cat ~ class)
