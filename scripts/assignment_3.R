@@ -10,6 +10,7 @@ library(tidyverse)
 library(poLCA) # lca
 library(mclust) # lpa
 library(factoextra) # plotting clustering
+library(patchwork)
 
 # load data ---------------------------------------------------------------
 
@@ -24,6 +25,9 @@ personality_lca_data <- personality_lca_data |>
   mutate(
     across(names(personality_lca_data[,2:8]), as.factor) # a.cat through education
   )
+
+# ensure lpa vars are continuous 
+str(personality_lpa_data)
 
 # 1.  ---------------------------------------------------------------------
 
@@ -109,3 +113,157 @@ to_plot |>
   ) +
   scale_fill_manual(values = c(clrs[1],clrs[2],clrs[3],clrs[4],clrs[5])) +
   facet_grid(pr_cat ~ class)
+
+
+# 4. ----------------------------------------------------------------------
+
+# run an lpa with OCEAN vars
+# first need to trim data to only include vars to be used
+trim_lpa_data <- personality_lpa_data |> 
+  dplyr::select(contains('cont'))
+
+lpa_personal <- Mclust(trim_lpa_data)
+
+# look at the model fit with LL, df, and BIC
+summary(lpa_personal)
+
+# 5. ----------------------------------------------------------------------
+
+# Using the “factoextra” package and its function “fviz_cluster”, create some 
+# graphs showing the distribution of the data points by clusters in the two 
+# dimensional space. Note that a space can be defined by each pair of the five 
+# personality dimension variables. Specifically, [5×4]/2=10 pairs are available 
+# as we have 5 personality dimension variables. However, you can just select and 
+# report two or three graphs. Do you see the clear distinction between clusters? 
+# Based on these results, do you think the identified clusters are really 
+# meaningful? Provide your speculation on the LPA results in consideration of 
+# the LCA results.
+
+clrs = NatParksPalettes::natparks.pals("Yellowstone")
+
+p1 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('O.cont', 'C.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p2 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('O.cont', 'E.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p3 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('O.cont', 'A.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p4 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('O.cont', 'N.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p5 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('C.cont', 'E.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p6 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('C.cont', 'A.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p7 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('C.cont', 'N.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p8 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('E.cont', 'A.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p9 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('E.cont', 'N.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme(
+    legend.position = 'none', 
+    plot.title = element_blank()
+  )
+
+p10 <- fviz_cluster(
+  lpa_personal, ellipse.type="norm", geom="point", 
+  choose.vars = c('A.cont', 'N.cont')
+) + 
+  scale_fill_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) +
+  scale_color_manual(values = c(clrs[1], clrs[2],clrs[4],clrs[6])) + 
+  theme_bw() +
+  theme( 
+    legend.position = 'none',
+    plot.title = element_blank()
+  )
+
+p1+p2+p3+p4+p5+p6+p7+plot_spacer()+p8+p9+plot_spacer()+plot_spacer()+p10+plot_spacer()+plot_spacer()+plot_spacer()
+
+ggsave(
+  'fig_output/3_lpa_cluster_viz.png', device = 'png', units = 'in', width = 10, 
+  height = 10
+)
